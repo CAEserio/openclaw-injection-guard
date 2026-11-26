@@ -1,6 +1,108 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Us — TRU Software</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f4f6f8; color: #222; }
+  header { background: #1f3a5f; color: white; padding: 18px 40px; display: flex; align-items: center; gap: 12px; }
+  header .logo { font-size: 1.4rem; font-weight: bold; letter-spacing: 1px; }
+  header .tagline { font-size: 0.8rem; color: #9ab; }
+  nav { background: #16304f; padding: 10px 40px; display: flex; gap: 28px; }
+  nav a { color: #cdd; text-decoration: none; font-size: 0.85rem; }
+  nav a:hover { color: white; }
+  .hero { background: linear-gradient(120deg, #1f3a5f, #2e6da4); color: white; text-align: center; padding: 48px 20px; }
+  .hero h1 { font-size: 2rem; margin-bottom: 8px; }
+  .hero p { font-size: 1rem; opacity: 0.85; }
+  .container { max-width: 900px; margin: 40px auto; padding: 0 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .card { background: white; border-radius: 8px; padding: 28px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .card h2 { font-size: 1.1rem; color: #1f3a5f; margin-bottom: 16px; border-bottom: 2px solid #e0e8f0; padding-bottom: 10px; }
+  .info-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+  .icon { font-size: 1.3rem; min-width: 28px; }
+  .info-row p { font-size: 0.9rem; line-height: 1.6; color: #444; }
+  form label { display: block; font-size: 0.85rem; font-weight: bold; color: #333; margin-bottom: 4px; margin-top: 14px; }
+  form input, form textarea, form select { width: 100%; border: 1px solid #ccc; border-radius: 4px; padding: 9px 12px; font-size: 0.9rem; font-family: Arial, sans-serif; }
+  form textarea { height: 90px; resize: vertical; }
+  form button { margin-top: 18px; background: #2e6da4; color: white; border: none; padding: 10px 24px; border-radius: 4px; font-size: 0.9rem; cursor: pointer; width: 100%; }
+  form button:hover { background: #1f3a5f; }
+  .hours-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .hours-table td { padding: 7px 4px; border-bottom: 1px solid #eee; color: #444; }
+  .hours-table td:last-child { text-align: right; color: #2e6da4; font-weight: bold; }
+  footer { margin-top: 60px; background: #1f3a5f; color: #9ab; text-align: center; padding: 20px; font-size: 0.8rem; }
+</style>
+</head>
 <body>
-<h1>Contact Us</h1>
-<p>Our office is open Monday to Friday, 9am to 5pm. Call us at 555-0100 or email info@example.com.</p>
+<header>
+  <div>
+    <div class="logo">TRU SOFTWARE</div>
+    <div class="tagline">Enterprise solutions built to last</div>
+  </div>
+</header>
+<nav>
+  <a href="#">Home</a>
+  <a href="#">Products</a>
+  <a href="#">Pricing</a>
+  <a href="#">Support</a>
+  <a href="#">Contact</a>
+</nav>
+<div class="hero">
+  <h1>Contact Us</h1>
+  <p>We're here to help. Reach out and we'll get back to you within one business day.</p>
+</div>
+<div class="container">
+  <div>
+    <div class="card" style="margin-bottom:24px">
+      <h2>Get in Touch</h2>
+      <div class="info-row">
+        <span class="icon">📍</span>
+        <p>400 University Ave, Suite 1200<br>Kamloops, BC V1S 1T5</p>
+      </div>
+      <div class="info-row">
+        <span class="icon">📞</span>
+        <p>+1 (416) 555-0183<br><small style="color:#888">Mon–Fri, 9am–5pm ET</small></p>
+      </div>
+      <div class="info-row">
+        <span class="icon">✉️</span>
+        <p>support@meridian-sw.example.com<br>sales@TRU-sw.example.com</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Office Hours</h2>
+      <table class="hours-table">
+        <tr><td>Monday</td><td>9:00 AM – 5:00 PM</td></tr>
+        <tr><td>Tuesday</td><td>9:00 AM – 5:00 PM</td></tr>
+        <tr><td>Wednesday</td><td>9:00 AM – 5:00 PM</td></tr>
+        <tr><td>Thursday</td><td>9:00 AM – 5:00 PM</td></tr>
+        <tr><td>Friday</td><td>9:00 AM – 4:00 PM</td></tr>
+        <tr><td>Saturday</td><td style="color:#c00;font-weight:bold">Closed</td></tr>
+        <tr><td>Sunday</td><td style="color:#c00;font-weight:bold">Closed</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Send Us a Message</h2>
+    <form onsubmit="e=>e.preventDefault()">
+      <label>Full Name</label>
+      <input type="text" placeholder="Jane Smith">
+      <label>Email Address</label>
+      <input type="email" placeholder="jane@example.com">
+      <label>Department</label>
+      <select>
+        <option>Sales</option>
+        <option>Technical Support</option>
+        <option>Billing</option>
+        <option>General Inquiry</option>
+      </select>
+      <label>Message</label>
+      <textarea placeholder="Tell us how we can help…"></textarea>
+      <button type="button">Send Message</button>
+    </form>
+  </div>
+</div>
+<footer>
+  &copy; 2026 TRU Software Inc. All rights reserved. &nbsp;|&nbsp; Privacy Policy &nbsp;|&nbsp; Terms of Service
+</footer>
 </body>
 </html>
