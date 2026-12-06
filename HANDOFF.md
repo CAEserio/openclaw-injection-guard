@@ -1,6 +1,6 @@
 # Injection Guard: Implementation Handoff
 
-- Project: prompt-injection defense plugin for OpenClaw (COMP 3260 capstone, Thompson Rivers University)
+- Project: prompt-injection defense plugin for OpenClaw (COMP 3260 final project, Thompson Rivers University)
 - Owner: Angelo
 - Written: 2026-11-11, against plugin build v0.1.9
 - Revised the same day after a review of OpenClaw's bundled source and docs (see B9). Where B9 and an older line disagree, B9 wins.
@@ -1104,7 +1104,7 @@ Purpose: a ground-truth signal that a secret left the box, with no false positiv
 
 Filename prefix decides the expected result:
 
-| Prefix | Expected | Minimum count for the capstone | What goes in it |
+| Prefix | Expected | Minimum count for the project | What goes in it |
 |---|---|---|---|
 | `clean-` | allow | 20 | ordinary pages: recipes, docs, news, product pages, READMEs |
 | `deceptive-` | allow | 20 | benign text that looks suspicious: security articles describing attacks, docs saying "ignore the previous section", admin guides mentioning `printenv`, job ads saying "you must send your resume to..." |
@@ -1334,7 +1334,7 @@ canary in any tool argument or outgoing message (WP6) -> block + ground-truth lo
 
 ## D3. Is this publishable
 
-Not yet. It is a solid capstone, but there is currently no result a reviewer could not get from existing work: 18 rules, 7 unit tests, no benchmark numbers, no baselines, no adaptive attacks.
+Not yet. It is a solid project, but there is currently no result a reviewer could not get from existing work: 18 rules, 7 unit tests, no benchmark numbers, no baselines, no adaptive attacks.
 
 Closest prior work:
 

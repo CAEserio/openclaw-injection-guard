@@ -2,7 +2,7 @@
   "name": "openclaw-injection-guard",
   "version": "0.4.1",
   "type": "module",
-  "description": "Prompt injection defense middleware for OpenClaw agents (COMP 3260 capstone).",
+  "description": "Prompt injection defense middleware for OpenClaw agents.",
   "scripts": {
     "test": "npx --no-install tsx --test test/*.test.ts",
     "typecheck": "npx --no-install tsc -p tsconfig.check.json",

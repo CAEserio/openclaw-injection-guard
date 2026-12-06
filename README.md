@@ -1,6 +1,6 @@
 # openclaw-injection-guard (v0.3.1-core)
 
-A prompt-injection defense plugin for OpenClaw agents. COMP 3260 capstone, Thompson Rivers University.
+A prompt-injection defense plugin for OpenClaw agents. COMP 3260 final project, Thompson Rivers University.
 
 This is the core build. The extended build (behaviour checks, taint tracking, canary tripwire, enforcement modes, live experiment scripts) is kept separately as v0.2.0 and described as future work.
 
