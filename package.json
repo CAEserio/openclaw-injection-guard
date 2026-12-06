@@ -1,15 +1,37 @@
 {
   "name": "openclaw-injection-guard",
-  "version": "0.1.0",
+  "version": "0.4.1",
   "type": "module",
-  "description": "Prompt injection defense middleware for OpenClaw agents (COMP 3260 capstone).",
+  "description": "Prompt injection defense middleware for OpenClaw agents.",
   "scripts": {
-    "test": "node --experimental-strip-types --test test/*.test.ts"
+    "test": "npx --no-install tsx --test test/*.test.ts",
+    "typecheck": "npx --no-install tsc -p tsconfig.check.json",
+    "build": "node scripts/build.mjs",
+    "evaluate": "npx --no-install tsx scripts/evaluate.ts"
   },
   "peerDependencies": {
     "openclaw": ">=2026.3.24-beta.2"
   },
   "openclaw": {
-    "extensions": ["./dist/index.js"]
+    "extensions": [
+      "./dist/index.js"
+    ]
+  },
+  "files": [
+    "dist",
+    "openclaw.plugin.json",
+    "supabase-schema.sql",
+    "README.md",
+    "DASHBOARD.md"
+  ],
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
+    "openclaw": "2026.9.2",
+    "tsx": "^4.23.12",
+    "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
