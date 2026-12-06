@@ -8,7 +8,7 @@ export interface ScanResult {
 
 /**
  * Screen untrusted content against the rule set. Trusted content is never
- * scanned or blocked — it came from the user, so it's out of scope for
+ * scanned or blocked: it came from the user, so it's out of scope for
  * this filter by definition (O1's trust model).
  */
 export function scan(tagged: TaggedContent): ScanResult {

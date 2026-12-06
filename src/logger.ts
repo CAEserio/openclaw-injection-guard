@@ -1,39 +1,43 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
+import type { Signal } from "./score.js";
 
 /**
- * O3, minimal version: append one JSON line per blocked event to a local
- * text file instead of a dashboard/database. Swap this out for the real
- * audit-log store later — nothing else in the plugin needs to change,
- * since this is the only place that writes a log line.
+ * Local audit log (O3): one JSON line per decision, appended to a text
+ * file. Always on, no external dependencies, and the record of truth even
+ * when Supabase is not configured.
  *
- * Synchronous on purpose: the OpenClaw `tool_result_persist` hook is
- * itself synchronous (an async handler's return value is silently
- * ignored), so nothing in this call chain can use await.
+ * Synchronous on purpose: the `tool_result_persist` hook is synchronous,
+ * so nothing in this call chain can use await. A logging failure must never
+ * break a security decision, so errors are swallowed (and printed).
  */
 
-export interface BlockedEvent {
+export interface DecisionEvent {
   timestamp: string; // ISO 8601
-  payload: string; // the content that triggered the block (truncated)
+  outcome: "allowed" | "blocked";
+  payload: string; // truncated preview of the content
   sourceUrl: string | null;
   requestingAgent: string | null;
   ruleId: string;
   ruleCategory: string;
   ruleDescription: string;
+  riskScore?: number | null;
+  signals?: Signal[] | null;
 }
 
 const MAX_PAYLOAD_CHARS = 500;
 
-export function logBlockedEvent(
-  logFilePath: string,
-  event: Omit<BlockedEvent, "timestamp" | "payload"> & { payload: string },
-): void {
-  const record: BlockedEvent = {
+export function logDecisionEvent(logFilePath: string, event: Omit<DecisionEvent, "timestamp">): void {
+  const record: DecisionEvent = {
     timestamp: new Date().toISOString(),
     ...event,
     payload: event.payload.slice(0, MAX_PAYLOAD_CHARS),
   };
-
-  mkdirSync(dirname(logFilePath), { recursive: true });
-  appendFileSync(logFilePath, JSON.stringify(record) + "\n", "utf8");
+  try {
+    mkdirSync(dirname(logFilePath), { recursive: true });
+    appendFileSync(logFilePath, JSON.stringify(record) + "\n", "utf8");
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.warn("[injection-guard] could not write the local log:", String(error));
+  }
 }
