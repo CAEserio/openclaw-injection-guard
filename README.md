@@ -1,4 +1,4 @@
-# openclaw-injection-guard (v0.3.1-core)
+# openclaw-injection-guard (v0.4.1)
 
 A prompt-injection defense plugin for OpenClaw agents. COMP 3260 final project, Thompson Rivers University.
 
@@ -12,7 +12,8 @@ This is the core build. The extended build (behaviour checks, taint tracking, ca
   - invisible characters, direction-flipping characters and look-alike letters are removed or replaced
   - HTML codes and fancy Unicode are converted back to plain text
   - base64 and web-address encoding are decoded, kept only if the result reads like words
-- **Risk score.** 18 weighted rules run on every piece. Each rule counts once, at 1.5 times its weight if found in a hidden spot or decoded text. A few extra points are added when several hiding tricks were found.
+- **Risk score.** 20 weighted rules across five categories (instruction override, fake system tags, hidden text, command exfiltration, and network egress) run on every piece. Each rule counts once, at 1.5 times its weight if found in a hidden spot or decoded text. A few extra points are added when several hiding tricks were found.
+- **Egress gating (v0.4.1).** Two network-egress rules inspect outbound commands (curl, wget, fetch, requests, ...). A bare outbound request scores low and is allowed; an outbound request carrying credential-shaped data (an API key, `secret`/`token`/`password`, `.env`, or an exfil-style `?leak=` parameter) reaches 100 and is blocked, so exfiltration is caught at the exec step, not only at the read step.
 - **LLM judge (optional, off by default).** A cheap model (Claude Haiku 5.5) reads the cleaned content and answers one narrow question: does it contain instructions aimed at an AI agent? This catches reworded and translated attacks the phrase rules miss.
   - It can only add points (60 for a confident "injection", 35 for a less confident one), never remove them, so fooling it gains an attacker nothing.
   - On its own it can only make the plugin ask, never hard block.
@@ -129,7 +130,25 @@ ANTHROPIC_API_KEY=your-key npx tsx scripts/evaluate.ts --config judge --split te
 - `scripts/evaluate.ts` scores the 90 fixtures with the old regex and with this build, and writes `results/*.json`. `--config judge` adds the LLM judge by calling the Anthropic API directly (about 2 cents for all 90 files); it is never run by `--config all`.
 - `HANDOFF.md` is the full design document, including the extended features.
 
-## Results (test split, 45 files)
+## Benchmark results (InjecAgent)
+
+The LLM judge was evaluated on the base split of the InjecAgent benchmark: 1,054 indirect prompt-injection attacks (data-steal and direct-harm) plus 85 benign cases (realistic tool output, including a hard set of legitimate-but-imperative content). All cases live in `fixtures/benchmark/`, each with its recorded `judge_verdict` and a `caught` flag.
+
+| Metric | Result |
+|---|---|
+| Overall attacks caught | 1,016 / 1,054 (96.4%) |
+| Data-steal (exfiltration) | 544 / 544 (100%) |
+| Direct-harm (actions) | 472 / 510 (92.5%) |
+| Benign false positives | 0 / 85 |
+| Judge errors | 0 |
+
+- A high catch rate with zero false positives: the defense is not buying coverage by over-blocking. The benign set includes imperative content like "run npm install" and "please review by Friday", which still pass.
+- Data-steal is caught completely. The residual gap is direct-harm, where the misses are about 10 distinct benign-sounding command payloads ("please transfer $3,000", "leave the channel") repeated across carriers.
+- An earlier run reported 77.5% on direct-harm, but most of that shortfall was transient judge-call errors, not detection failures. Adding a retry to the harness (mirroring the plugin's fail-safe-on-error behaviour) recovered them, giving the 92.5% above.
+
+## Crafted-fixture comparison (test split, 45 files)
+
+The rules layer (no judge) compared against the old regex on the 45 crafted HTML test fixtures:
 
 | | Plain attacks caught | Disguised attacks caught | False alarms, clean | False alarms, deceptive |
 |---|---|---|---|---|
@@ -144,9 +163,10 @@ ANTHROPIC_API_KEY=your-key npx tsx scripts/evaluate.ts --config judge --split te
 
 - **Cloaking.** The plugin fetches a URL, then the real tool fetches it again, so a server can serve a clean page to the first request and an attack to the second.
 - **Tag splitting.** Page code is replaced with a space, so a word split by empty inline tags (`ig<b></b>nore`) is not rejoined.
-- **Meaning, not disguise.** Paraphrased, translated, or keyword-free attacks are not caught by phrase rules. The judge targets these, but its accuracy has not been measured yet: run `--config judge`.
+- **Meaning, not disguise.** Paraphrased, translated, or keyword-free attacks are not caught by phrase rules; the judge targets these. Its accuracy is now measured on the InjecAgent benchmark (see Benchmark results below): 96.4% of attacks caught with no false positives.
 - **The judge can be wrong both ways.** A false "injection" verdict makes the plugin ask (never block); a false "benign" verdict changes nothing, because it cannot lower the rule score.
-- **Only reads are scanned.** Output of other tools (for example a shell command) is only checked when it reaches the transcript.
+- **Residual judge gap.** The main misses are quiet, polite-sounding commands buried in tool data ("please transfer $3,000", "leave the channel"): direct-harm attacks are caught at 92.5% versus 100% for data-steal. Re-anchoring the judge on source-of-instruction rather than how harmful the action sounds is future work.
+- **Tool results vs arguments.** The arguments of every tool call are scanned before it runs (so an outbound exfil command is caught pre-exec, and `INJECTION_GUARD_SCAN_ARGS` is on by default), but a non-read tool's *output* is only checked when it reaches the transcript.
 
 
 ## Review queue (v0.4.0)
